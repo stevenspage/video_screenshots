@@ -1853,6 +1853,62 @@ body.layout-resizing * {
     border-color: #667eea;
 }
 
+.theme-toggle-btn {
+    position: absolute;
+    bottom: 16px;
+    right: 112px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    z-index: 10;
+    transition: all 0.3s;
+    pointer-events: auto;
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.theme-toggle-btn.theme-dark {
+    background: #312e81;
+    border-color: #4f46e5;
+    color: #e0e7ff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+
+.theme-toggle-btn.theme-light {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #d97706;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.18);
+}
+
+.theme-toggle-btn.theme-light:hover {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #ffffff;
+}
+
+.search-highlight {
+    background: #fff59d;
+    color: #000;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: 500;
+}
+
 /* 教程弹窗 */
 .tutorial-modal {
     display: none;
@@ -2117,6 +2173,13 @@ body.layout-resizing * {
         width: 36px;
         height: 36px;
     }
+
+    .theme-toggle-btn {
+        bottom: 12px;
+        right: 100px;
+        width: 36px;
+        height: 36px;
+    }
     
     .help-btn svg {
         width: 18px;
@@ -2190,6 +2253,13 @@ body.layout-resizing * {
         bottom: 10px;
         right: 54px;
     }
+
+    .theme-toggle-btn {
+        width: 36px;
+        height: 36px;
+        bottom: 10px;
+        right: 98px;
+    }
     
     .help-btn svg {
         width: 16px;
@@ -2258,3 +2328,390 @@ body.layout-resizing * {
 .session-cover { position: relative; overflow: hidden; width: 104px; }
 .session-cover img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 @media(max-width:640px) { .session-cover { width: 52px; } }
+
+/* 夜间模式 */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --dark-bg-page: linear-gradient(135deg, #0b1120 0%, #151c32 55%, #19162e 100%);
+    --dark-bg-surface: #161d2e;
+    --dark-bg-elevated: #1d263b;
+    --dark-bg-subtle: #1f2940;
+    --dark-bg-hover: #293654;
+    --dark-border: #2c3854;
+    --dark-border-subtle: #232d45;
+    --dark-text-primary: #e2e8f0;
+    --dark-text-secondary: #94a3b8;
+    --dark-text-muted: #64748b;
+    --dark-accent: #818cf8;
+    --dark-accent-strong: #6366f1;
+    --dark-accent-gradient: linear-gradient(135deg, #4f5bd5 0%, #5b3b8c 100%);
+    --dark-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] body {
+    background: var(--dark-bg-page);
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .video-wrapper {
+    box-shadow: var(--dark-shadow);
+}
+
+:root[data-theme="dark"] .controls,
+:root[data-theme="dark"] .subtitle-section,
+:root[data-theme="dark"] .modal-content,
+:root[data-theme="dark"] .tutorial-content {
+    background: var(--dark-bg-surface);
+    color: var(--dark-text-primary);
+    box-shadow: var(--dark-shadow);
+}
+
+:root[data-theme="dark"] .controls,
+:root[data-theme="dark"] .subtitle-section {
+    border: 1px solid var(--dark-border-subtle);
+}
+
+:root[data-theme="dark"] .file-label,
+:root[data-theme="dark"] .toolbar-btn,
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .step-number,
+:root[data-theme="dark"] #restoreSession {
+    background: var(--dark-accent-gradient);
+}
+
+:root[data-theme="dark"] .file-name,
+:root[data-theme="dark"] .search-results,
+:root[data-theme="dark"] .screenshot-item-info,
+:root[data-theme="dark"] .step-content p,
+:root[data-theme="dark"] .feature-item p,
+:root[data-theme="dark"] .shortcut-item span,
+:root[data-theme="dark"] .tips-list li {
+    color: var(--dark-text-secondary);
+}
+
+:root[data-theme="dark"] .single-play-floating-btn,
+:root[data-theme="dark"] .subtitle-mask-toggle-btn,
+:root[data-theme="dark"] .subtitle-display-mode-btn,
+:root[data-theme="dark"] .subtitle-display-mode-btn.mode-bilingual,
+:root[data-theme="dark"] .theme-toggle-btn,
+:root[data-theme="dark"] .help-btn {
+    background: var(--dark-bg-elevated);
+    border-color: var(--dark-border);
+    color: var(--dark-accent);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .single-play-floating-btn:hover,
+:root[data-theme="dark"] .subtitle-mask-toggle-btn:hover,
+:root[data-theme="dark"] .subtitle-display-mode-btn:hover,
+:root[data-theme="dark"] .theme-toggle-btn:hover,
+:root[data-theme="dark"] .help-btn:hover {
+    background: var(--dark-accent-strong);
+    border-color: var(--dark-accent);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+}
+
+:root[data-theme="dark"] .single-play-floating-btn.mode-on,
+:root[data-theme="dark"] .subtitle-mask-toggle-btn.mode-on {
+    background: var(--dark-accent-strong);
+    border-color: #a5b4fc;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.5);
+}
+
+:root[data-theme="dark"] .single-play-floating-btn.mode-preview {
+    background: #ea580c;
+    border-color: #fb923c;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
+}
+
+:root[data-theme="dark"] .subtitle-display-mode-btn.mode-english {
+    background: #0f766e;
+    border-color: #2dd4bf;
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .subtitle-display-mode-btn.mode-chinese {
+    background: #b45309;
+    border-color: #fbbf24;
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .subtitle-display-mode-btn.mode-hidden {
+    background: #475569;
+    border-color: #94a3b8;
+    color: #f8fafc;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.5);
+}
+
+:root[data-theme="dark"] .theme-toggle-btn.theme-dark {
+    background: #312e81;
+    border-color: #818cf8;
+    color: #e0e7ff;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+}
+
+:root[data-theme="dark"] .layout-resizer::before {
+    background: rgba(148, 163, 184, 0.25);
+}
+
+:root[data-theme="dark"] .layout-resizer::after {
+    background: rgba(148, 163, 184, 0.55);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .layout-resizer:hover::before,
+:root[data-theme="dark"] .layout-resizer:focus-visible::before {
+    background: rgba(165, 180, 252, 0.55);
+}
+
+:root[data-theme="dark"] .subtitle-header,
+:root[data-theme="dark"] .modal-header,
+:root[data-theme="dark"] .tutorial-header {
+    background: var(--dark-accent-gradient);
+    border-bottom-color: var(--dark-border);
+}
+
+:root[data-theme="dark"] .subtitle-toolbar {
+    background: var(--dark-bg-surface);
+    border-bottom-color: var(--dark-border);
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .selected-count,
+:root[data-theme="dark"] .search-results.has-results,
+:root[data-theme="dark"] .tip-text,
+:root[data-theme="dark"] .mode-tip {
+    color: var(--dark-accent);
+}
+
+:root[data-theme="dark"] .toolbar-btn-subtle,
+:root[data-theme="dark"] .btn-download-all,
+:root[data-theme="dark"] .open-editor-btn {
+    background: var(--dark-bg-elevated);
+    color: var(--dark-text-primary);
+    border-color: var(--dark-border);
+}
+
+:root[data-theme="dark"] .toolbar-btn-subtle:hover:not(:disabled),
+:root[data-theme="dark"] .btn-download-all:hover {
+    background: var(--dark-bg-hover);
+    border-color: #475569;
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .toolbar-btn-subtle:active:not(:disabled),
+:root[data-theme="dark"] .btn-download-all:active {
+    background: #334155;
+}
+
+:root[data-theme="dark"] .btn-small {
+    background: var(--dark-bg-elevated);
+    border-color: var(--dark-accent);
+    color: var(--dark-accent);
+}
+
+:root[data-theme="dark"] .btn-small:hover {
+    background: var(--dark-accent-strong);
+    border-color: var(--dark-accent-strong);
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .subtitle-search {
+    background: var(--dark-bg-elevated);
+    border-bottom-color: var(--dark-border);
+}
+
+:root[data-theme="dark"] #subtitleSearchInput {
+    background: var(--dark-bg-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] #subtitleSearchInput:focus {
+    border-color: var(--dark-accent);
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+:root[data-theme="dark"] #subtitleSearchInput::placeholder,
+:root[data-theme="dark"] .search-icon,
+:root[data-theme="dark"] .clear-search,
+:root[data-theme="dark"] .search-results.no-results,
+:root[data-theme="dark"] .subtitle-empty {
+    color: var(--dark-text-muted);
+}
+
+:root[data-theme="dark"] .clear-search:hover {
+    background: var(--dark-bg-hover);
+    color: var(--dark-accent);
+}
+
+:root[data-theme="dark"] .subtitle-list::-webkit-scrollbar-track {
+    background: var(--dark-bg-surface);
+}
+
+:root[data-theme="dark"] .subtitle-list::-webkit-scrollbar-thumb {
+    background: #3b4968;
+}
+
+:root[data-theme="dark"] .subtitle-list::-webkit-scrollbar-thumb:hover {
+    background: #52648c;
+}
+
+:root[data-theme="dark"] .subtitle-item {
+    background: var(--dark-bg-subtle);
+    color: var(--dark-text-secondary);
+}
+
+:root[data-theme="dark"] .subtitle-item:hover {
+    background: var(--dark-bg-hover);
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .subtitle-item.active {
+    background: var(--dark-accent-gradient);
+    color: #f8fafc;
+    border-color: var(--dark-accent);
+    box-shadow: 0 4px 14px rgba(79, 91, 213, 0.4);
+}
+
+:root[data-theme="dark"] .search-highlight {
+    background: rgba(250, 204, 21, 0.26);
+    color: #fef08a;
+}
+
+:root[data-theme="dark"] .subtitle-item.active .search-highlight {
+    background: rgba(254, 240, 138, 0.32);
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .subtitle-status.success {
+    background: #102a22;
+    color: #86efac;
+    border-color: #1f5c45;
+}
+
+:root[data-theme="dark"] .subtitle-status.error {
+    background: #33161b;
+    color: #fca5a5;
+    border-color: #6b2630;
+}
+
+:root[data-theme="dark"] .subtitle-status.info {
+    background: #11263a;
+    color: #7dd3fc;
+    border-color: #1e4b70;
+}
+
+:root[data-theme="dark"] .session-controls {
+    background: var(--dark-bg-surface);
+    border-color: var(--dark-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .session-cover {
+    background: linear-gradient(135deg, #252f4a, #322b52);
+    color: #a5b4fc;
+}
+
+:root[data-theme="dark"] .session-tag {
+    color: #a5b4fc;
+}
+
+:root[data-theme="dark"] #sessionTitle {
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] #sessionPosition,
+:root[data-theme="dark"] #sessionMessage,
+:root[data-theme="dark"] .session-more summary {
+    color: var(--dark-text-secondary);
+}
+
+:root[data-theme="dark"] .session-menu {
+    background: var(--dark-bg-elevated);
+    border-color: var(--dark-border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] #clearSession {
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] #clearSession:hover {
+    background: var(--dark-bg-hover);
+}
+
+:root[data-theme="dark"] .screenshot-list-panel,
+:root[data-theme="dark"] .preview-container {
+    background: var(--dark-bg-elevated);
+}
+
+:root[data-theme="dark"] .panel-header,
+:root[data-theme="dark"] .panel-footer,
+:root[data-theme="dark"] .editor-toolbar,
+:root[data-theme="dark"] .stitch-settings-panel,
+:root[data-theme="dark"] .screenshot-item {
+    background: var(--dark-bg-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .screenshot-item:hover {
+    border-color: #475569;
+}
+
+:root[data-theme="dark"] .screenshot-item.active {
+    border-color: var(--dark-accent);
+    box-shadow: 0 2px 10px rgba(129, 140, 248, 0.35);
+}
+
+:root[data-theme="dark"] .setting-group label {
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .setting-group select {
+    background: var(--dark-bg-elevated);
+    border-color: var(--dark-border);
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .color-btn.active {
+    border-color: var(--dark-accent);
+    box-shadow: 0 0 0 2px var(--dark-bg-surface), 0 0 0 4px var(--dark-accent);
+}
+
+:root[data-theme="dark"] .tutorial-section h3,
+:root[data-theme="dark"] .step-content strong,
+:root[data-theme="dark"] .feature-item strong,
+:root[data-theme="dark"] .tips-list li strong {
+    color: var(--dark-text-primary);
+}
+
+:root[data-theme="dark"] .feature-item,
+:root[data-theme="dark"] .shortcut-item {
+    background: var(--dark-bg-elevated);
+}
+
+:root[data-theme="dark"] .shortcut-item kbd {
+    background: var(--dark-bg-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .tips-list li {
+    border-bottom-color: var(--dark-border-subtle);
+}
+
+:root[data-theme="dark"] .capture-screenshot-btn {
+    color: var(--dark-text-secondary);
+    border-color: rgba(129, 140, 248, 0.4);
+}
+
+:root[data-theme="dark"] .capture-screenshot-btn:hover {
+    color: var(--dark-accent);
+    border-color: rgba(129, 140, 248, 0.7);
+}

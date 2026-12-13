@@ -7,6 +7,18 @@
     <title>Vibo Player 美剧精听播放器 台词批量截图</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('vib-player-theme');
+                var mode = (stored === 'light' || stored === 'dark' || stored === 'system') ? stored : 'system';
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var effective = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+                document.documentElement.dataset.themeMode = mode;
+                document.documentElement.dataset.theme = effective;
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -133,6 +145,12 @@
                 </button>
                 <button id="subtitleDisplayModeBtn" class="subtitle-display-mode-btn mode-bilingual" type="button" title="字幕显示：双语（点击切换为仅英文）" aria-label="字幕显示：双语（点击切换为仅英文）">
                     <span class="subtitle-display-mode-label">EN|中</span>
+                </button>
+                <button id="themeToggleBtn" class="theme-toggle-btn theme-system" type="button" title="外观主题：跟随系统（点击切换为夜间模式）" aria-label="外观主题：跟随系统（点击切换为夜间模式）">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
+                    </svg>
                 </button>
                 <button id="helpBtn" class="help-btn" title="使用教程">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">

@@ -21,6 +21,7 @@ const subtitleMaskToggleBtn = document.getElementById('subtitleMaskToggleBtn');
 const subtitleMaskOverlay = document.getElementById('subtitleMaskOverlay');
 const subtitleMaskHandle = document.getElementById('subtitleMaskHandle');
 const subtitleDisplayModeBtn = document.getElementById('subtitleDisplayModeBtn');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
 const selectedCountSpan = document.getElementById('selectedCount');
 const subtitleToolbar = document.querySelector('.subtitle-toolbar');
 const appContainer = document.querySelector('.container');
@@ -71,6 +72,10 @@ const MIN_SUBTITLE_FONT_SCALE = 1;
 const MAX_SUBTITLE_FONT_SCALE = 1.35;
 const MANUAL_SUBTITLE_START_TOLERANCE = 0.05;
 const LAYOUT_STORAGE_KEY = 'vib-player-subtitle-width';
+const THEME_STORAGE_KEY = 'vib-player-theme';
+const THEME_MODE_SYSTEM = 'system';
+const THEME_MODE_DARK = 'dark';
+const THEME_MODE_LIGHT = 'light';
 const HOUSE_OF_CARDS_KEYWORD = 'houseofcards';
 const HOUSE_OF_CARDS_SUBTITLE_ROOT = 'subs';
 const HOUSE_OF_CARDS_YEAR_BY_SEASON = {
@@ -1947,7 +1952,7 @@ function highlightKeyword(text, keyword) {
     const escapedKeyword = escapeHtml(keyword);
     
     const regex = new RegExp(`(${escapedKeyword})`, 'gi');
-    return escapedText.replace(regex, '<mark style="background: #fff59d; color: #000; padding: 2px 4px; border-radius: 3px; font-weight: 500;">$1</mark>');
+    return escapedText.replace(regex, '<mark class="search-highlight">$1</mark>');
 }
 
 function escapeHtml(text) {
@@ -2996,7 +3001,147 @@ function initTutorialModal() {
     }
 }
 
+let currentThemeMode = THEME_MODE_SYSTEM;
+let themeMediaQuery = null;
+
+function isValidThemeMode(mode) {
+    return mode === THEME_MODE_SYSTEM || mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT;
+}
+
+function getStoredThemeMode() {
+    try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (isValidThemeMode(stored)) {
+            return stored;
+        }
+    } catch (error) {
+        // Ignore storage errors in restricted contexts
+    }
+    return THEME_MODE_SYSTEM;
+}
+
+function saveThemeMode(mode) {
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch (error) {
+        // Ignore storage errors in restricted contexts
+    }
+}
+
+function resolveEffectiveTheme(mode) {
+    if (mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT) {
+        return mode;
+    }
+    const prefersDark = Boolean(
+        themeMediaQuery
+            ? themeMediaQuery.matches
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    );
+    return prefersDark ? THEME_MODE_DARK : THEME_MODE_LIGHT;
+}
+
+function updateThemeToggleButton(mode, effectiveTheme) {
+    if (!themeToggleBtn) return;
+
+    themeToggleBtn.classList.remove('theme-system', 'theme-dark', 'theme-light');
+    themeToggleBtn.classList.add(`theme-${mode}`);
+
+    let iconSvg = '';
+    let label = '';
+
+    if (mode === THEME_MODE_DARK) {
+        iconSvg = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        `;
+        label = '外观主题：夜间模式（点击切换为浅色模式）';
+    } else if (mode === THEME_MODE_LIGHT) {
+        iconSvg = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+        `;
+        label = '外观主题：浅色模式（点击切换为跟随系统）';
+    } else {
+        iconSvg = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
+            </svg>
+        `;
+        const effectiveText = effectiveTheme === THEME_MODE_DARK ? '当前夜间' : '当前浅色';
+        label = `外观主题：跟随系统（${effectiveText}，点击切换为夜间模式）`;
+    }
+
+    themeToggleBtn.innerHTML = iconSvg;
+    themeToggleBtn.title = label;
+    themeToggleBtn.setAttribute('aria-label', label);
+}
+
+function applyThemeMode(mode, { persist = false } = {}) {
+    const normalizedMode = isValidThemeMode(mode) ? mode : THEME_MODE_SYSTEM;
+    const effectiveTheme = resolveEffectiveTheme(normalizedMode);
+
+    currentThemeMode = normalizedMode;
+    document.documentElement.dataset.themeMode = normalizedMode;
+    document.documentElement.dataset.theme = effectiveTheme;
+
+    if (persist) {
+        saveThemeMode(normalizedMode);
+    }
+
+    updateThemeToggleButton(normalizedMode, effectiveTheme);
+    return effectiveTheme;
+}
+
+function initThemeControls() {
+    if (window.matchMedia) {
+        themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleSystemThemeChange = () => {
+            if (currentThemeMode === THEME_MODE_SYSTEM) {
+                applyThemeMode(THEME_MODE_SYSTEM);
+            }
+        };
+        if (typeof themeMediaQuery.addEventListener === 'function') {
+            themeMediaQuery.addEventListener('change', handleSystemThemeChange);
+        } else if (typeof themeMediaQuery.addListener === 'function') {
+            themeMediaQuery.addListener(handleSystemThemeChange);
+        }
+    }
+
+    applyThemeMode(getStoredThemeMode());
+
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function() {
+            const nextMode = currentThemeMode === THEME_MODE_SYSTEM
+                ? THEME_MODE_DARK
+                : (currentThemeMode === THEME_MODE_DARK ? THEME_MODE_LIGHT : THEME_MODE_SYSTEM);
+            const effectiveTheme = applyThemeMode(nextMode, { persist: true });
+
+            let message = '';
+            if (nextMode === THEME_MODE_DARK) {
+                message = '外观主题：夜间模式';
+            } else if (nextMode === THEME_MODE_LIGHT) {
+                message = '外观主题：浅色模式';
+            } else {
+                message = `外观主题：跟随系统（当前${effectiveTheme === THEME_MODE_DARK ? '夜间' : '浅色'}）`;
+            }
+            showStatus(message, 'info', 2000, true);
+        });
+    }
+}
+
 function initPageEnhancements() {
+    initThemeControls();
     initTutorialModal();
     initResizableLayout();
     initSubtitleMaskControls();
