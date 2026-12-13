@@ -3125,17 +3125,7 @@ function initThemeControls() {
             const nextMode = currentThemeMode === THEME_MODE_SYSTEM
                 ? THEME_MODE_DARK
                 : (currentThemeMode === THEME_MODE_DARK ? THEME_MODE_LIGHT : THEME_MODE_SYSTEM);
-            const effectiveTheme = applyThemeMode(nextMode, { persist: true });
-
-            let message = '';
-            if (nextMode === THEME_MODE_DARK) {
-                message = '外观主题：夜间模式';
-            } else if (nextMode === THEME_MODE_LIGHT) {
-                message = '外观主题：浅色模式';
-            } else {
-                message = `外观主题：跟随系统（当前${effectiveTheme === THEME_MODE_DARK ? '夜间' : '浅色'}）`;
-            }
-            showStatus(message, 'info', 2000, true);
+            applyThemeMode(nextMode, { persist: true });
         });
     }
 }
