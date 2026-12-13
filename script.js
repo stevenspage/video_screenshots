@@ -73,7 +73,6 @@ const MAX_SUBTITLE_FONT_SCALE = 1.35;
 const MANUAL_SUBTITLE_START_TOLERANCE = 0.05;
 const LAYOUT_STORAGE_KEY = 'vib-player-subtitle-width';
 const THEME_STORAGE_KEY = 'vib-player-theme';
-const THEME_MODE_SYSTEM = 'system';
 const THEME_MODE_DARK = 'dark';
 const THEME_MODE_LIGHT = 'light';
 const HOUSE_OF_CARDS_KEYWORD = 'houseofcards';
@@ -3001,62 +3000,50 @@ function initTutorialModal() {
     }
 }
 
-let currentThemeMode = THEME_MODE_SYSTEM;
-let themeMediaQuery = null;
+let currentTheme = THEME_MODE_LIGHT;
 
-function isValidThemeMode(mode) {
-    return mode === THEME_MODE_SYSTEM || mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT;
+function isValidTheme(theme) {
+    return theme === THEME_MODE_DARK || theme === THEME_MODE_LIGHT;
 }
 
-function getStoredThemeMode() {
+function getInitialTheme() {
     try {
         const stored = localStorage.getItem(THEME_STORAGE_KEY);
-        if (isValidThemeMode(stored)) {
+        if (isValidTheme(stored)) {
             return stored;
         }
     } catch (error) {
         // Ignore storage errors in restricted contexts
     }
-    return THEME_MODE_SYSTEM;
+    const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    return prefersDark ? THEME_MODE_DARK : THEME_MODE_LIGHT;
 }
 
-function saveThemeMode(mode) {
+function saveTheme(theme) {
     try {
-        localStorage.setItem(THEME_STORAGE_KEY, mode);
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch (error) {
         // Ignore storage errors in restricted contexts
     }
 }
 
-function resolveEffectiveTheme(mode) {
-    if (mode === THEME_MODE_DARK || mode === THEME_MODE_LIGHT) {
-        return mode;
-    }
-    const prefersDark = Boolean(
-        themeMediaQuery
-            ? themeMediaQuery.matches
-            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    );
-    return prefersDark ? THEME_MODE_DARK : THEME_MODE_LIGHT;
-}
-
-function updateThemeToggleButton(mode, effectiveTheme) {
+function updateThemeToggleButton(theme) {
     if (!themeToggleBtn) return;
 
-    themeToggleBtn.classList.remove('theme-system', 'theme-dark', 'theme-light');
-    themeToggleBtn.classList.add(`theme-${mode}`);
+    themeToggleBtn.classList.remove('theme-dark', 'theme-light');
+    themeToggleBtn.classList.add(`theme-${theme}`);
 
     let iconSvg = '';
     let label = '';
 
-    if (mode === THEME_MODE_DARK) {
+    if (theme === THEME_MODE_DARK) {
         iconSvg = `
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
         `;
-        label = '外观主题：夜间模式（点击切换为浅色模式）';
-    } else if (mode === THEME_MODE_LIGHT) {
+        label = '夜间模式（点击切换为浅色模式）';
+    } else {
         iconSvg = `
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="5"></circle>
@@ -3070,16 +3057,7 @@ function updateThemeToggleButton(mode, effectiveTheme) {
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
             </svg>
         `;
-        label = '外观主题：浅色模式（点击切换为跟随系统）';
-    } else {
-        iconSvg = `
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
-            </svg>
-        `;
-        const effectiveText = effectiveTheme === THEME_MODE_DARK ? '当前夜间' : '当前浅色';
-        label = `外观主题：跟随系统（${effectiveText}，点击切换为夜间模式）`;
+        label = '浅色模式（点击切换为夜间模式）';
     }
 
     themeToggleBtn.innerHTML = iconSvg;
@@ -3087,45 +3065,27 @@ function updateThemeToggleButton(mode, effectiveTheme) {
     themeToggleBtn.setAttribute('aria-label', label);
 }
 
-function applyThemeMode(mode, { persist = false } = {}) {
-    const normalizedMode = isValidThemeMode(mode) ? mode : THEME_MODE_SYSTEM;
-    const effectiveTheme = resolveEffectiveTheme(normalizedMode);
+function applyTheme(theme, { persist = false } = {}) {
+    const normalizedTheme = isValidTheme(theme) ? theme : THEME_MODE_LIGHT;
 
-    currentThemeMode = normalizedMode;
-    document.documentElement.dataset.themeMode = normalizedMode;
-    document.documentElement.dataset.theme = effectiveTheme;
+    currentTheme = normalizedTheme;
+    document.documentElement.dataset.theme = normalizedTheme;
 
     if (persist) {
-        saveThemeMode(normalizedMode);
+        saveTheme(normalizedTheme);
     }
 
-    updateThemeToggleButton(normalizedMode, effectiveTheme);
-    return effectiveTheme;
+    updateThemeToggleButton(normalizedTheme);
+    return normalizedTheme;
 }
 
 function initThemeControls() {
-    if (window.matchMedia) {
-        themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        const handleSystemThemeChange = () => {
-            if (currentThemeMode === THEME_MODE_SYSTEM) {
-                applyThemeMode(THEME_MODE_SYSTEM);
-            }
-        };
-        if (typeof themeMediaQuery.addEventListener === 'function') {
-            themeMediaQuery.addEventListener('change', handleSystemThemeChange);
-        } else if (typeof themeMediaQuery.addListener === 'function') {
-            themeMediaQuery.addListener(handleSystemThemeChange);
-        }
-    }
-
-    applyThemeMode(getStoredThemeMode());
+    applyTheme(getInitialTheme());
 
     if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function() {
-            const nextMode = currentThemeMode === THEME_MODE_SYSTEM
-                ? THEME_MODE_DARK
-                : (currentThemeMode === THEME_MODE_DARK ? THEME_MODE_LIGHT : THEME_MODE_SYSTEM);
-            applyThemeMode(nextMode, { persist: true });
+            const nextTheme = currentTheme === THEME_MODE_DARK ? THEME_MODE_LIGHT : THEME_MODE_DARK;
+            applyTheme(nextTheme, { persist: true });
         });
     }
 }
